@@ -16,11 +16,12 @@
     <section class="panel">
       <div class="section-heading"><div><p class="eyebrow">YOUR NODE</p><h2>この端末</h2></div><span id="connection-status" class="status">未接続</span></div>
       <p class="muted">ノードID</p><code id="node-id" class="node-id">初期化中...</code>
-      <div class="button-row"><button id="create-offer" class="primary">接続オファーを作成</button><button id="refresh-peers" class="secondary">ノード一覧を更新</button></div>
+      <p class="muted">接続中のノード: <strong id="connected-count">0</strong></p>
+      <div class="button-row"><button id="create-offer" class="primary">手動接続オファーを作成</button><button id="refresh-peers" class="secondary">ノード一覧を更新</button></div>
     </section>
     <section class="panel">
-      <p class="eyebrow">MANUAL WEBRTC PAIRING</p><h2>端末を接続する</h2>
-      <p class="muted">最初の接続では、2台の端末間で接続情報をコピーして交換します。接続後はRTCDataChannelで直接通信します。</p>
+      <p class="eyebrow">MANUAL WEBRTC PAIRING</p><h2>最初の端末を接続する</h2>
+      <p class="muted">ネットワークへの最初の参加時は、2台の端末間で接続情報をコピーして交換します。接続後はRTCDataChannelで直接通信します。</p>
       <label for="local-signal">自分が作成した接続情報</label><textarea id="local-signal" rows="5" readonly placeholder="接続情報がここに表示されます"></textarea>
       <button id="copy-signal" class="secondary">接続情報をコピー</button>
       <label for="remote-signal">相手から受け取った接続情報</label><textarea id="remote-signal" rows="5" placeholder="相手の接続情報を貼り付け"></textarea>
@@ -28,13 +29,21 @@
       <p id="pairing-help" class="help">A側: オファー作成 → B側: オファーを貼って応答 → A側: 応答を貼って接続。</p>
     </section>
     <section class="panel">
+      <p class="eyebrow">PEER INTRODUCTION</p><h2>紹介されたノードへ接続</h2>
+      <p class="muted">既知のノードIDを入力すると、接続済みノードを経由して接続要求を中継します。紹介先がネットワーク内で到達可能である必要があります。</p>
+      <label for="target-node-id">接続先ノードID</label>
+      <input id="target-node-id" autocomplete="off" placeholder="紹介されたノードID">
+      <button id="connect-introduced" class="primary">紹介経由で接続</button>
+    </section>
+    <section class="panel">
       <p class="eyebrow">PEER MESSAGING</p><h2>メッセージ</h2>
+      <p class="muted">送信したメッセージは、現在直接接続しているすべてのノードへ送信されます。</p>
       <div id="messages" class="messages" aria-live="polite"><p class="muted">まだメッセージはありません。</p></div>
       <form id="message-form"><label for="message-input">メッセージ</label><div class="message-compose"><input id="message-input" maxlength="2000" autocomplete="off" placeholder="接続相手に送るメッセージ"><button class="primary" type="submit">送信</button></div></form>
     </section>
     <section class="panel">
       <div class="section-heading"><div><p class="eyebrow">PEER EXCHANGE</p><h2>既知のノード</h2></div><span id="peer-count" class="count">0</span></div>
-      <p class="muted">接続相手から受け取ったノードIDを保存します。現段階ではノードの紹介情報を交換する試作であり、紹介先への自動接続はまだ実装していません。</p>
+      <p class="muted">接続相手から受け取ったノードIDを保存します。ノードIDだけでは直接接続できないため、接続要求は接続済みノードを経由して中継します。</p>
       <ul id="peer-list" class="peer-list"><li class="muted">ノードはまだありません。</li></ul>
     </section>
   </main>
