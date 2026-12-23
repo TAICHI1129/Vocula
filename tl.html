@@ -2,7 +2,11 @@
 (function () {
   try {
     const saved = JSON.parse(localStorage.getItem("vocula_terms_acceptance") || "null");
-    if (saved?.version !== "2026-12-24" || typeof saved.acceptedAt !== "string") {
+    const localConsent = saved?.version === "2026-12-24" && typeof saved.acceptedAt === "string";
+    const cookieConsent = document.cookie.split(";").some(part =>
+      part.trim() === "vocula_terms_acceptance=2026-12-24"
+    );
+    if (!localConsent && !cookieConsent) {
       document.documentElement.classList.add("consent-locked");
       location.replace("./");
     }
