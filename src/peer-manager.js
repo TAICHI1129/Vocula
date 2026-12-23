@@ -34,7 +34,7 @@ export class PeerManager {
 
   async createOffer(remoteNodeId = null) {
     if (remoteNodeId && this.has(remoteNodeId)) {
-      throw new Error("このノードとは既に接続中です。");
+      throw new Error("You are already connected to this peer.");
     }
     const peer = new VoculaPeer(this.nodeId);
     this.add(peer, remoteNodeId || undefined);
@@ -54,12 +54,12 @@ export class PeerManager {
   async acceptAnswer(signal) {
     if (signal.protocol !== "vocula-webrtc-v1" || signal.type !== "answer" ||
         typeof signal.from !== "string") {
-      throw new Error("有効なVocula応答ではありません。");
+      throw new Error("This is not a valid Vocula response.");
     }
     let peer = this.peers.get(signal.from);
     if (!peer) {
       peer = [...this.pending][0];
-      if (!peer) throw new Error("対応する接続オファーがありません。");
+      if (!peer) throw new Error("There is no pending connection request for this response.");
       for (const [key, value] of this.peers) {
         if (value === peer) this.peers.delete(key);
       }
@@ -74,7 +74,7 @@ export class PeerManager {
 
   send(id, payload) {
     const peer = this.peers.get(id);
-    if (!peer) throw new Error("指定されたノードとの接続がありません。");
+    if (!peer) throw new Error("There is no connection to that peer.");
     peer.send(payload);
   }
 
