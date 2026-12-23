@@ -6,7 +6,7 @@ Vocula is an experimental peer-to-peer social network distributed as a static we
 
 ## For users
 
-Open the GitHub Pages site in a modern browser. Your device creates a local network ID and a cryptographic account identity. Posts are stored in that browser.
+Open the GitHub Pages site in a modern browser. The landing page (`index.html`) contains the introduction, display-name settings, and encrypted account backup/restore. Select **Open Vocula** to visit `posts.html`, where posts, peer connections, and messages are available. Your device creates a local network ID and a cryptographic account identity. Posts are stored in that browser.
 
 To connect for the first time, exchange connection codes:
 1. One person creates a connection code and shares it.
@@ -25,7 +25,7 @@ For local testing, serve the repository root through a local HTTP server. Do not
 
 | Path | Responsibility |
 |---|---|
-| `index.html` | User interface and accessible controls |
+| `index.html` | Landing page, profile settings, and account backup/restore |\n| `posts.html` | Posting, peer connections, messages, and feed interface |\n| `src/home.js` | Landing-page account profile and backup controls |
 | `style.css` | Responsive presentation |
 | `nodes.json` | Optional static bootstrap peer-ID list |
 | `src/main.js` | Startup, UI events, message routing, and rendering |
@@ -63,7 +63,7 @@ STUN does not solve every NAT or firewall configuration. Some networks require T
 
 ## Account identity and signed posts
 
-The account is created locally using ECDSA on the P-256 curve. The public JWK is included in each post. The account ID is the SHA-256 fingerprint of the serialized public JWK.
+The account is created locally using ECDSA on the P-256 curve. The public JWK is included in each post. The account ID is the SHA-256 fingerprint of a canonicalized public JWK. The optional display name is separate from the account ID and can be changed without changing the cryptographic identity. New posts include the display name in the signed content, so the name shown on a post is covered by its signature.
 
 A post contains:
 - `id`: unique post ID
@@ -75,7 +75,7 @@ A post contains:
 
 Incoming posts are verified by deriving the author fingerprint and checking the signature before storage. New valid posts are saved in IndexedDB and forwarded to directly connected peers. When a peer connects, the node also sends its 100 most recent saved posts as a catch-up batch. Duplicate post IDs are ignored, allowing posts to propagate through the connected graph without endless circulation. This bounded catch-up is not a complete replication guarantee.
 
-New accounts use an ECDSA P-256 key pair. The private CryptoKey is stored in IndexedDB. The account portability panel can export an encrypted JSON backup and restore it on another device. Backup encryption uses PBKDF2-HMAC-SHA-256 (310,000 iterations) and AES-256-GCM; the password is never transmitted or stored by the application. Keep both the backup file and password safe.
+New accounts use an extractable ECDSA P-256 key pair so the user can explicitly export an encrypted backup. The key is stored in IndexedDB; the encrypted backup is downloaded as a separate file. Restored keys are imported as non-extractable. The account portability panel can export an encrypted JSON backup and restore it on another device. Backup encryption uses PBKDF2-HMAC-SHA-256 (310,000 iterations) and AES-256-GCM; the password is never transmitted or stored by the application. Keep both the backup file and password safe.
 
 **Compatibility note:** identities created before encrypted backup support used non-extractable private keys. Browsers cannot export those keys, so those existing identities cannot be backed up by this version. New identities can be backed up. Restoring replaces the local account identity but preserves posts and peer records. The restored private key is imported as non-extractable. This is a basic portability mechanism, not a secure hardware-backed vault.
 
@@ -113,7 +113,7 @@ Schema upgrades add stores without deleting existing node IDs or known peers.
 
 - Posts are signed, not encrypted. Recipients can read their contents.
 - Public keys and account fingerprints are public identifiers.
-- The private key is stored locally but is not yet password-encrypted or backed up.
+- The private key is stored locally as a CryptoKey. Encrypted backups are created only when the user explicitly exports one.
 - A valid signature proves control of the signing key, not a real-world identity.
 - There is no mature spam, moderation, rate-limit, or denial-of-service protection.
 - Do not publish passwords, secrets, addresses, or other sensitive information.
@@ -129,7 +129,7 @@ GitHub Pages distributes static files. It does not execute backend code and is n
 
 ## Known limitations and next steps
 
-- Improve encrypted identity backup and safe device migration.
+- Improve safe device migration and key recovery.
 - Improve peer routing and connection recovery.
 - Test WebRTC across browsers, mobile devices, NATs, and firewalls.
 - Add stronger validation, rate limits, and abuse controls.
