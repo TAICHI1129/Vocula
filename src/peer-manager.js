@@ -23,7 +23,7 @@ export class PeerManager {
 
   has(id) {
     const peer = this.peers.get(id);
-    return Boolean(peer && peer.connection.connectionState !== "closed");
+    return Boolean(peer && !["closed", "failed"].includes(peer.connection.connectionState));
   }
 
   connected() {
@@ -68,6 +68,7 @@ export class PeerManager {
       this.peers.set(signal.from, peer);
     }
     await peer.acceptAnswer(signal);
+    this.pending.delete(peer);
     return peer;
   }
 
