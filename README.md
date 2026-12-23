@@ -1,45 +1,139 @@
 # Vocula
 
-Vocula is an experimental peer-to-peer social network built for static hosting.
+Vocula is an experimental peer-to-peer social network distributed as a static web application. The repository contains the client application; there is no application server.
 
-## Current transport prototype
+> **Development status:** This is an early prototype. The transport, identity, and post features need testing across real browsers and networks. Do not use it for sensitive or important information.
 
-- JavaScript ES modules
-- WebRTC RTCDataChannel for direct peer communication
-- Multiple simultaneous peer connections managed by `PeerManager`
-- Manual SDP exchange for the first connection
-- PEX for exchanging known peer identifiers
-- P2P-routed signaling introductions through connected peers
-- IndexedDB for a persistent local node ID and known peer IDs
-- A manually maintained `nodes.json` bootstrap list
+## For users
 
-## Enable GitHub Pages
+Open the GitHub Pages site in a modern browser. Your device creates a local network ID and a cryptographic account identity. Posts are stored in that browser.
 
-Open repository Settings, then Pages. Select Deploy from a branch, choose main and the root folder, and save.
+To connect for the first time, exchange connection codes:
+1. One person creates a connection code and shares it.
+2. The other person pastes the code and creates a reply code.
+3. The first person pastes the reply and completes the connection.
 
-## First connection
+Once connected, peers can exchange peer IDs and forward connection introductions. An introduction only works when a currently connected path reaches the destination.
 
-1. On device A, select **手動接続オファーを作成** and copy the generated JSON.
-2. On device B, paste it into the remote-signal field and select **オファーを受け取って応答**.
-3. Copy the answer generated on device B.
-4. On device A, paste the answer and select **応答を受け取って接続**.
-5. Repeat to connect a bridge node to another part of the network.
+## Developer setup
 
-## Introducing another node
+No build step or package installation is required. The application uses native browser APIs and JavaScript ES modules.
 
-A node that is already connected to the network can enter a known node ID under **紹介されたノードへ接続**. Vocula creates a WebRTC offer addressed to that node and sends a signaling envelope through connected peers. Intermediate peers remember the incoming route for that request and forward the offer. The destination returns its answer through the reverse route.
+For local testing, serve the repository root through a local HTTP server. Do not open `index.html` as a `file://` URL: ES modules, IndexedDB, and Web Crypto require a secure context or localhost. GitHub Pages provides HTTPS.
 
-The signaling envelope has a request ID, source and destination node IDs, a message kind, a hop limit, and the WebRTC signaling payload. Duplicate offers are discarded to reduce loops. Any connected peer can forward an introduction; no dedicated signaling server is required.
+### Repository layout
 
-## Current limitations
+| Path | Responsibility |
+|---|---|
+| `index.html` | User interface and accessible controls |
+| `style.css` | Responsive presentation |
+| `nodes.json` | Optional static bootstrap peer-ID list |
+| `src/main.js` | Startup, UI events, message routing, and rendering |
+| `src/peer.js` | One WebRTC connection and its RTCDataChannel |
+| `src/peer-manager.js` | Multiple peer connections and broadcast |
+| `src/pex.js` | Peer Exchange message creation and validation |
+| `src/storage.js` | IndexedDB schema and persistence |
+| `src/identity.js` | Local identity, post signing, and signature verification |
 
-- Introductions only work when a path of currently connected peers can carry the signaling messages.
-- The implementation uses complete ICE gathering in the signaling payload. It does not yet implement trickle ICE.
-- A node ID is an identity label, not a routable network address.
-- The first connection still requires manual SDP exchange.
-- The public STUN server does not guarantee connectivity through every NAT or firewall. Some networks require a TURN relay.
-- Bootstrap entries are peer identifiers, not live connection endpoints. The bootstrap list is currently empty.
-- Messages are broadcast only to directly connected peers. General multi-hop message propagation and durable post replication are later stages.
-- This prototype has not been independently browser-tested across multiple devices and networks.
+### Browser APIs
 
-This is an early transport prototype, not a production-ready secure social network. Do not use it to send sensitive information.
+- WebRTC: `RTCPeerConnection` and `RTCDataChannel` provide direct peer transport.
+- STUN: a public STUN server helps discover ICE candidates.
+- IndexedDB: stores the node ID, account key record, known peers, and posts.
+- Web Crypto: creates an ECDSA P-256 key pair, derives an account fingerprint, and signs/verifies posts.
+- ES modules: modules are loaded directly by the browser.
+
+## Network design
+
+### Peer connections
+
+Each `VoculaPeer` owns one `RTCPeerConnection` and one data channel. `PeerManager` stores connections by remote node ID. The first connection is established by manually exchanging SDP/ICE JSON because the project does not operate a central signaling server.
+
+### Peer Exchange
+
+A PEX message contains the sender's node ID and a bounded list of known peer IDs. Peer IDs are identifiers, not network addresses. PEX alone cannot connect to a newly discovered peer.
+
+### Relayed signaling
+
+A node sends a signaling envelope through existing peers. It includes protocol version, offer/answer kind, source and destination IDs, request ID, hop limit, and WebRTC signaling payload. Intermediate peers forward offers and remember the incoming peer for the request. The destination returns its answer through that reverse route.
+
+This is best-effort routing over currently connected links, not a general routing protocol. A destination must be reachable through the connected peer graph. The first network connection still requires manual code exchange. ICE gathering is completed before codes are shared; trickle ICE is not implemented.
+
+STUN does not solve every NAT or firewall configuration. Some networks require TURN, which this project does not provide. Browsers may suspend connections when tabs are inactive.
+
+## Account identity and signed posts
+
+The account is created locally using ECDSA on the P-256 curve. The public JWK is included in each post. The account ID is the SHA-256 fingerprint of the serialized public JWK.
+
+A post contains:
+- `id`: unique post ID
+- `author`: public-key fingerprint
+- `publicKey`: public JWK
+- `content`: plain-text post body
+- `createdAt`: Unix timestamp in milliseconds
+- `signature`: Base64-encoded ECDSA signature over the canonical post fields
+
+Incoming posts are verified by deriving the author fingerprint and checking the signature before storage. New valid posts are saved in IndexedDB and forwarded to directly connected peers. Duplicate post IDs are ignored, allowing posts to propagate through the connected graph without endless circulation.
+
+The private CryptoKey is currently stored locally in IndexedDB. Encrypted key backup, account recovery, and device migration are not implemented yet. Browser storage is not a secure vault; this is not production-grade key management.
+
+## Post message format
+
+```json
+{
+  "type": "post",
+  "post": {
+    "id": "uuid",
+    "author": "sha256-public-key-fingerprint",
+    "publicKey": { "kty": "EC", "crv": "P-256" },
+    "content": "Hello, Vocula!",
+    "createdAt": 1790000000000,
+    "signature": "base64-signature"
+  }
+}
+```
+
+The public JWK contains additional curve parameters; the example is abbreviated.
+
+## IndexedDB schema
+
+Database: `vocula`, schema version 2.
+
+| Object store | Key | Contents |
+|---|---|---|
+| `meta` | arbitrary string | node ID and identity record |
+| `peers` | `id` | known peer IDs and last-seen metadata |
+| `posts` | `id` | verified signed posts |
+
+Schema upgrades add stores without deleting existing node IDs or known peers.
+
+## Security and privacy
+
+- Posts are signed, not encrypted. Recipients can read their contents.
+- Public keys and account fingerprints are public identifiers.
+- The private key is stored locally but is not yet password-encrypted or backed up.
+- A valid signature proves control of the signing key, not a real-world identity.
+- There is no mature spam, moderation, rate-limit, or denial-of-service protection.
+- Do not publish passwords, secrets, addresses, or other sensitive information.
+
+## GitHub Pages deployment
+
+1. Open repository **Settings → Pages**.
+2. Choose **Deploy from a branch**.
+3. Select branch `main` and folder `/(root)`.
+4. Save and wait for deployment.
+
+GitHub Pages distributes static files. It does not execute backend code and is not a signaling server.
+
+## Known limitations and next steps
+
+- Add encrypted identity backup and safe device migration.
+- Improve peer routing and connection recovery.
+- Test WebRTC across browsers, mobile devices, NATs, and firewalls.
+- Add stronger validation, rate limits, and abuse controls.
+- Design post retention and replication policies.
+- Add key rotation and account recovery.
+
+## License
+
+No license has been declared. Do not assume that the code is available for reuse under an open-source license.
