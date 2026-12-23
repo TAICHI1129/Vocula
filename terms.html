@@ -18,8 +18,10 @@
     .terms-page p{margin:0 0 12px}
     .terms-page ul{padding-left:22px;margin:8px 0}
     .terms-page li{padding-left:3px;margin:4px 0}
-    .terms-footer{width:min(100% - 40px,760px);margin:0 auto 36px;padding-top:18px;border-top:1px solid var(--line);color:var(--subtle);font-size:.82rem}
-    .terms-footer a{margin-left:12px}
+    .terms-footer{width:min(100% - 40px,760px);margin:0 auto 36px;padding-top:18px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px;color:var(--subtle);font-size:.82rem}
+    .terms-footer .footer-brand{color:var(--text);font-family:"Space Grotesk",sans-serif;font-size:.95rem;font-weight:700;letter-spacing:-.04em;text-decoration:none}
+    .terms-footer a:last-child{color:var(--subtle);text-decoration:none;transition:color .2s}
+    .terms-footer a:last-child:hover{color:var(--text)}
   </style>
 </head>
 <body class="terms-page">
@@ -115,6 +117,9 @@
       <p>These Terms constitute the terms governing use of the Service, subject to any mandatory rights and protections provided by applicable law.</p>
     </section>
   </main>
-  <footer class="terms-footer">Vocula <a href="./">Back to home</a></footer>
+  <footer class="terms-footer">
+    <a class="footer-brand" href="./">vocula<span class="brand-mark">.</span></a>
+    <a href="./">Back to home</a>
+  </footer>
 </body>
 </html>
