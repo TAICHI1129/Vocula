@@ -1,7 +1,7 @@
-import {getOrCreateNodeId,savePeer,listPeers,savePost,listPosts} from "./storage.js";
+import {getOrCreateNodeId,savePeer,listPeers,savePost,listPosts,saveIdentityRecord} from "./storage.js";
 import {PeerManager} from "./peer-manager.js";
 import {createPeerExchange,validatePeerExchange} from "./pex.js";
-import {getOrCreateIdentity,signPost,verifyPost,shortAuthor} from "./identity.js";
+import {getOrCreateIdentity,signPost,verifyPost,shortAuthor,createEncryptedBackup,restoreEncryptedBackup} from "./identity.js";
 
 const $=id=>document.getElementById(id);
 let nodeId,manager,identity,knownPeers=[];
@@ -72,6 +72,7 @@ function setupPeer(instance){
    await rememberRemote(instance.remoteNodeId);
    try{instance.send(createPeerExchange(nodeId,knownPeers.filter(item=>item.id!==instance.remoteNodeId)));}catch{}
   }
+  try{const recent=(await listPosts()).slice(0,100);if(recent.length)instance.send({type:"post-sync",posts:recent});}catch{}
   showNotice("A peer connected successfully.");
  });
  instance.addEventListener("close",()=>{updateConnectionStatus();renderPeers();});
@@ -83,6 +84,7 @@ function setupPeer(instance){
    catch{showNotice("A peer sent an invalid discovery message.","error");}
   }else if(message.type==="signal-relay")await handleRelayedSignal(message,instance.remoteNodeId);
   else if(message.type==="post")await acceptIncomingPost(message.post,instance.remoteNodeId);
+  else if(message.type==="post-sync"&&Array.isArray(message.posts)){for(const post of message.posts.slice(0,100))await acceptIncomingPost(post,instance.remoteNodeId);}
  });
  instance.addEventListener("error",()=>showNotice("A connection error occurred.","error"));
 }
@@ -168,6 +170,23 @@ $("post-form").addEventListener("submit",async event=>{
  finally{button.disabled=false;}
 });
 $("refresh-peers").addEventListener("click",renderPeers);
+$("export-backup").addEventListener("click",async()=>{
+ const password=$("backup-password").value,confirmation=$("backup-confirm").value;
+ if(password.length<12){showNotice("Use a backup password with at least 12 characters.","error");return;}
+ if(password!==confirmation){showNotice("The passwords do not match.","error");return;}
+ try{const backup=await createEncryptedBackup(identity,password),blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
+ link.href=url;link.download="vocula-account-backup.json";link.click();URL.revokeObjectURL(url);showNotice("Encrypted account backup downloaded. Keep the file and password safe.");
+ }catch(error){showNotice(error.message||"Could not create the backup.","error");}
+});
+$("restore-backup").addEventListener("click",async()=>{
+ const file=$("restore-file").files[0],password=$("restore-password").value;
+ if(!file||!password){showNotice("Choose a backup file and enter its password.","error");return;}
+ try{const restored=await restoreEncryptedBackup(JSON.parse(await file.text()));
+ if(!confirm("Restore this account and replace the identity currently stored in this browser?"))return;
+ await saveIdentityRecord(restored);identity=restored;$("account-id").textContent=shortAuthor(identity.author);
+ showNotice("Account identity restored. Your posts and peer list were kept.");
+ }catch(error){showNotice(error.message||"Could not restore this backup.","error");}
+});
 async function initialize(){
  if(!("RTCPeerConnection"in window)||!("indexedDB"in window)||!("crypto"in window)||!crypto.subtle){
   setStatus("Unsupported browser");showNotice("This browser does not support the features Vocula needs.","error");return;
