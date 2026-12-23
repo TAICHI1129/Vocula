@@ -28,7 +28,7 @@ export async function createEncryptedBackup(identity,password){
  const privateKey=await crypto.subtle.exportKey("jwk",identity.privateKey),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
  const material=await crypto.subtle.importKey("raw",encoder.encode(password),"PBKDF2",false,["deriveKey"]);
  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:BACKUP_ITERATIONS,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt"]);
- const plain=encoder.encode(JSON.stringify({version:1,author:identity.author,publicKey:identity.publicKey,privateKey,createdAt:identity.createdAt}));
+ const plain=encoder.encode(JSON.stringify({version:1,author:identity.author,displayName:identity.displayName||"",publicKey:identity.publicKey,privateKey,createdAt:identity.createdAt}));
  const ciphertext=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,plain);
  return {format:"vocula-encrypted-account-backup",version:1,kdf:"PBKDF2-SHA-256",iterations:BACKUP_ITERATIONS,cipher:"AES-256-GCM",salt:toBase64(salt),iv:toBase64(iv),ciphertext:toBase64(new Uint8Array(ciphertext))};
 }
@@ -42,7 +42,7 @@ export async function restoreEncryptedBackup(backup,password){
   const privateKey=await crypto.subtle.importKey("jwk",data.privateKey,{name:"ECDSA",namedCurve:"P-256"},false,["sign"]),publicKey=await crypto.subtle.importKey("jwk",data.publicKey,{name:"ECDSA",namedCurve:"P-256"},true,["verify"]),challenge=encoder.encode("Vocula account backup verification");
   const signature=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},privateKey,challenge);
   if(!await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},publicKey,signature,challenge))throw new Error("The backup key pair does not match.");
-  return {privateKey,publicKey:data.publicKey,author:data.author,createdAt:data.createdAt||Date.now()};
+  return {privateKey,publicKey:data.publicKey,author:data.author,displayName:typeof data.displayName==="string"?data.displayName.slice(0,40):"",createdAt:data.createdAt||Date.now()};
  }catch(error){if(error.message?.includes("backup"))throw error;throw new Error("Could not decrypt the backup. Check the file and password.");}
 }
 export function shortAuthor(author){return typeof author==="string"?author.slice(0,12):"Unknown author";}
