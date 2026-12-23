@@ -8,7 +8,7 @@ let nodeId,manager,identity,knownPeers=[];
 const relayRoutes=new Map(),seenOffers=new Set();
 const nodeIdElement=$("node-id"),statusElement=$("connection-status");
 const localSignal=$("local-signal"),remoteSignal=$("remote-signal");
-const messagesElement=$("messages"),peerListElement=$("peer-list"),postsElement=$("posts");
+const messagesElement=$("messages"),peerListElement=$("peer-list");
 
 function setStatus(text,connected=false){statusElement.textContent=text;statusElement.classList.toggle("connected",connected);}
 function updateConnectionStatus(){
@@ -43,26 +43,10 @@ async function renderPeers(){
  }
 }
 async function rememberRemote(id,introducedBy="direct"){if(!id||id===nodeId)return;await savePeer({id,introducedBy});await renderPeers();}
-function renderPost(post,prepend=true){
- if(postsElement.querySelector(`[data-post-id="${CSS.escape(post.id)}"]`))return;
- postsElement.querySelector(".empty-state")?.remove();
- const article=document.createElement("article"),meta=document.createElement("div");
- article.className="post";article.dataset.postId=post.id;meta.className="post-meta";
- const author=document.createElement("span"),date=document.createElement("time"),content=document.createElement("p");
- author.textContent=`By ${post.displayName||shortAuthor(post.author)}`;date.dateTime=new Date(post.createdAt).toISOString();
- date.textContent=new Date(post.createdAt).toLocaleString();meta.append(author,date);
- content.className="post-content";content.textContent=post.content;article.append(meta,content);
- if(prepend)postsElement.prepend(article);else postsElement.append(article);
-}
-async function loadPosts(){
- postsElement.replaceChildren();const posts=await listPosts();
- if(!posts.length){const empty=document.createElement("p");empty.className="muted empty-state";empty.textContent="No posts yet. Write the first one.";postsElement.append(empty);return;}
- for(const post of posts)renderPost(post,false);
-}
 async function acceptIncomingPost(post,incomingPeerId){
  if(!(await verifyPost(post))){showNotice("An invalid post was rejected.","error");return;}
  if(!(await savePost(post)))return;
- renderPost(post);manager.broadcast({type:"post",post},incomingPeerId);
+ manager.broadcast({type:"post",post},incomingPeerId);
 }
 function setupPeer(instance){
  instance.addEventListener("state",()=>{updateConnectionStatus();renderPeers();});
@@ -158,25 +142,14 @@ $("message-form").addEventListener("submit",event=>{
  if(!sent){showNotice("Connect to a peer before sending a message.","error");return;}
  showMessage(text,"You");input.value="";
 });
-$("post-form").addEventListener("submit",async event=>{
- event.preventDefault();const input=$("post-content"),content=input.value.trim();if(!content)return;
- const button=$("publish-post");button.disabled=true;
- try{
-  const post=await signPost(identity,content,identity.displayName||"");await savePost(post);renderPost(post);
-  const sent=manager.broadcast({type:"post",post});
-  showNotice(sent?`Your signed post was shared with ${sent} connected peer(s).`:"Your post was saved on this device. It will be shared when peers connect.");
-  input.value="";
- }catch(error){showNotice(error.message||"Could not publish your post.","error");}
- finally{button.disabled=false;}
-});
 $("refresh-peers").addEventListener("click",renderPeers);
 async function initialize(){
  if(!("RTCPeerConnection"in window)||!("indexedDB"in window)||!("crypto"in window)||!crypto.subtle){
   setStatus("Unsupported browser");showNotice("This browser does not support the features Vocula needs.","error");return;
  }
  nodeId=await getOrCreateNodeId();identity=await getOrCreateIdentity();
- nodeIdElement.textContent=nodeId;$("account-id").textContent=shortAuthor(identity.author);
- manager=new PeerManager(nodeId,setupPeer);await Promise.all([renderPeers(),loadPosts()]);
+ nodeIdElement.textContent=nodeId;const account=$("account-id-network");if(account)account.textContent=shortAuthor(identity.author);
+ manager=new PeerManager(nodeId,setupPeer);await renderPeers();
  try{
   const response=await fetch("./nodes.json",{cache:"no-store"});
   if(response.ok){const bootstrap=await response.json();if(bootstrap.version===1&&Array.isArray(bootstrap.nodes)){
