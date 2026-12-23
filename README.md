@@ -25,7 +25,9 @@ For local testing, serve the repository root through a local HTTP server. Do not
 
 | Path | Responsibility |
 |---|---|
-| `index.html` | Landing page, profile settings, and account backup/restore |\n| `posts.html` | Posting, peer connections, messages, and feed interface |\n| `src/home.js` | Landing-page account profile and backup controls |
+| `index.html` | Landing page, profile settings, and account backup/restore |
+| `posts.html` | Posting, peer connections, messages, and feed interface |
+| `src/home.js` | Landing-page account profile and backup controls |
 | `style.css` | Responsive presentation |
 | `nodes.json` | Optional static bootstrap peer-ID list |
 | `src/main.js` | Startup, UI events, message routing, and rendering |
