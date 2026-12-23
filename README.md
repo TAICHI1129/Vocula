@@ -79,7 +79,7 @@ Incoming posts are verified by deriving the author fingerprint and checking the 
 
 New accounts use an extractable ECDSA P-256 key pair so the user can explicitly export an encrypted backup. The key is stored in IndexedDB; the encrypted backup is downloaded as a separate file. Restored keys are imported as non-extractable. The account portability panel can export an encrypted JSON backup and restore it on another device. Backup encryption uses PBKDF2-HMAC-SHA-256 (310,000 iterations) and AES-256-GCM; the password is never transmitted or stored by the application. The encrypted backup includes the account display name. Keep both the backup file and password safe.
 
-**Compatibility note:** identities created before encrypted backup support used non-extractable private keys. Browsers cannot export those keys, so those existing identities cannot be backed up by this version. New identities can be backed up. Restoring replaces the local account identity but preserves posts and peer records. The restored private key is imported as non-extractable. This is a basic portability mechanism, not a secure hardware-backed vault.
+Restoring replaces the local account identity but preserves posts and peer records. The restored private key is imported as non-extractable. This is a basic portability mechanism, not a secure hardware-backed vault.
 
 ## Post message format
 
