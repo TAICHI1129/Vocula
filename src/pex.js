@@ -6,7 +6,7 @@ export function createPeerExchange(nodeId, peers) {
 export function validatePeerExchange(message, ownNodeId) {
   if (!message || message.protocol !== "vocula" || message.version !== PEX_VERSION ||
       message.type !== "pex" || typeof message.from !== "string" || !Array.isArray(message.peers)) {
-    throw new Error("不正なPEXメッセージです。");
+    throw new Error("Invalid peer discovery message.");
   }
   return message.peers.filter(peer => peer && typeof peer.id === "string" &&
     peer.id !== ownNodeId && peer.id !== message.from).slice(0, 50)
