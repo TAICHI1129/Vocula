@@ -1,1 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17243a"><title>Timeline | Vocula</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/app.js"></script></head><body><header class="site-header"><a class="brand" href="./">Vocula</a><span class="tagline">Your network timeline</span></header><main><nav class="page-nav" aria-label="Main navigation"><a href="./posts.html">New post</a><a href="./tl.html" aria-current="page">Timeline</a><a href="./settings.html">Settings</a><a href="./terms.html">Terms</a></nav><section class="intro"><p class="eyebrow">VOCULA NETWORK</p><h1>Timeline</h1><p>Posts saved on this device, including posts received from connected peers.</p><a class="button-link primary" href="./posts.html">Write a post</a></section><div id="notices" class="notices" aria-live="polite"></div><section class="panel"><div class="section-heading"><h2>Recent posts</h2><button id="refresh-timeline" class="secondary compact" type="button">Refresh</button></div><div id="posts" class="posts" aria-live="polite"><p class="muted">Loading posts...</p></div></section></main><footer>Vocula · Early development · <a href="./terms.html">Terms of Use</a></footer></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17243a"><title>Timeline | Vocula</title><link rel="stylesheet" href="./style.css"><script>
+(function () {
+  try {
+    const saved = JSON.parse(localStorage.getItem("vocula_terms_acceptance") || "null");
+    if (saved?.version !== "2026-12-24" || typeof saved.acceptedAt !== "string") {
+      document.documentElement.classList.add("consent-locked");
+      location.replace("./");
+    }
+  } catch {
+    document.documentElement.classList.add("consent-locked");
+    location.replace("./");
+  }
+})();
+</script><script type="module" src="./src/app.js"></script></head><body><header class="site-header"><a class="brand" href="./">Vocula</a><span class="tagline">Your network timeline</span></header><main><nav class="page-nav" aria-label="Main navigation"><a href="./posts.html">New post</a><a href="./tl.html" aria-current="page">Timeline</a><a href="./settings.html">Settings</a><a href="./terms.html">Terms</a></nav><section class="intro"><p class="eyebrow">VOCULA NETWORK</p><h1>Timeline</h1><p>Posts saved on this device, including posts received from connected peers.</p><a class="button-link primary" href="./posts.html">Write a post</a></section><div id="notices" class="notices" aria-live="polite"></div><section class="panel"><div class="section-heading"><h2>Recent posts</h2><button id="refresh-timeline" class="secondary compact" type="button">Refresh</button></div><div id="posts" class="posts" aria-live="polite"><p class="muted">Loading posts...</p></div></section></main><footer>Vocula · Early development · <a href="./terms.html">Terms of Use</a></footer></body></html>
