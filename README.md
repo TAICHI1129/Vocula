@@ -1,8 +1,8 @@
 # Vocula
 
-Vocula is an experimental peer-to-peer social network distributed as a static web application. The repository contains the client application; there is no application server.
+Vocula is a peer-to-peer social network distributed as a static web application. The repository contains the client application; there is no application server.
 
-> **Development status:** This is an early prototype. The transport, identity, and post features need testing across real browsers and networks. Do not use it for sensitive or important information.
+
 
 ## For users
 
@@ -141,7 +141,6 @@ Schema upgrades add stores without deleting existing node IDs or known peers.
 - The private key is stored locally as a CryptoKey. Encrypted backups are created only when the user explicitly exports one.
 - A valid signature proves control of the signing key, not a real-world identity.
 - There is no mature spam, moderation, rate-limit, or denial-of-service protection.
-- Do not publish passwords, secrets, addresses, or other sensitive information.
 
 ## Terms of Use
 
