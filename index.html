@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17243a">
+  <meta name="description" content="Vocula is a peer-to-peer social network.">
+  <title>Vocula</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="site-header"><a class="brand" href="./">Vocula</a><span class="tagline">A peer-to-peer social network</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">DECENTRALIZED · PEER-TO-PEER</p><h1>声がつながる。</h1><p>Vocula は、参加者同士が直接つながる分散型ソーシャルネットワークを目指しています。</p></section>
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">YOUR NODE</p><h2>この端末</h2></div><span id="connection-status" class="status">未接続</span></div>
+      <p class="muted">ノードID</p><code id="node-id" class="node-id">初期化中...</code>
+      <div class="button-row"><button id="create-offer" class="primary">接続オファーを作成</button><button id="refresh-peers" class="secondary">ノード一覧を更新</button></div>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">MANUAL WEBRTC PAIRING</p><h2>端末を接続する</h2>
+      <p class="muted">最初の接続では、2台の端末間で接続情報をコピーして交換します。接続後はRTCDataChannelで直接通信します。</p>
+      <label for="local-signal">自分が作成した接続情報</label><textarea id="local-signal" rows="5" readonly placeholder="接続情報がここに表示されます"></textarea>
+      <button id="copy-signal" class="secondary">接続情報をコピー</button>
+      <label for="remote-signal">相手から受け取った接続情報</label><textarea id="remote-signal" rows="5" placeholder="相手の接続情報を貼り付け"></textarea>
+      <div class="button-row"><button id="accept-offer" class="secondary">オファーを受け取って応答</button><button id="accept-answer" class="secondary">応答を受け取って接続</button></div>
+      <p id="pairing-help" class="help">A側: オファー作成 → B側: オファーを貼って応答 → A側: 応答を貼って接続。</p>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">PEER MESSAGING</p><h2>メッセージ</h2>
+      <div id="messages" class="messages" aria-live="polite"><p class="muted">まだメッセージはありません。</p></div>
+      <form id="message-form"><label for="message-input">メッセージ</label><div class="message-compose"><input id="message-input" maxlength="2000" autocomplete="off" placeholder="接続相手に送るメッセージ"><button class="primary" type="submit">送信</button></div></form>
+    </section>
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">PEER EXCHANGE</p><h2>既知のノード</h2></div><span id="peer-count" class="count">0</span></div>
+      <p class="muted">接続相手から受け取ったノードIDを保存します。現段階ではノードの紹介情報を交換する試作であり、紹介先への自動接続はまだ実装していません。</p>
+      <ul id="peer-list" class="peer-list"><li class="muted">ノードはまだありません。</li></ul>
+    </section>
+  </main>
+  <footer>Vocula · Early development</footer>
+</body>
+</html>
