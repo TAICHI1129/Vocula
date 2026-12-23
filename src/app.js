@@ -14,8 +14,11 @@ const protectedPaths = ["/posts.html", "/tl.html", "/settings.html"];
 function hasTermsConsent() {
   try {
     const saved = JSON.parse(localStorage.getItem(CONSENT_KEY) || "null");
-    return saved?.version === TERMS_VERSION && typeof saved.acceptedAt === "string";
-  } catch { return false; }
+    if (saved?.version === TERMS_VERSION && typeof saved.acceptedAt === "string") return true;
+  } catch {}
+  return document.cookie.split(";").some(part =>
+    part.trim() === "vocula_terms_acceptance=" + encodeURIComponent(TERMS_VERSION)
+  );
 }
 
 function isProtectedPath(pathname = location.pathname) {
