@@ -43,5 +43,40 @@
 <section class="app-entry is-hidden" id="app-entry" aria-live="polite"><div><p class="eyebrow">READY</p><h2>Welcome to Vocula.</h2><p>Choose where you would like to start.</p></div><nav class="entry-actions" aria-label="Application pages"><a class="button-link primary" href="./posts.html">Create a post <span>→</span></a><a class="button-link secondary" href="./tl.html">View timeline <span>→</span></a><a class="button-link secondary" href="./settings.html">Account &amp; settings <span>→</span></a></nav></section>
 <div id="notices" class="notices" aria-live="polite"></div>
 </main>
+<script>
+(() => {
+  const checkbox = document.getElementById("terms-checkbox");
+  const button = document.getElementById("accept-terms");
+  const card = document.getElementById("consent-card");
+  const entry = document.getElementById("app-entry");
+  const notices = document.getElementById("notices");
+  if (!checkbox || !button || !card || !entry) return;
+  button.addEventListener("click", () => {
+    if (!checkbox.checked) {
+      const notice = document.createElement("p");
+      notice.className = "notice error";
+      notice.textContent = "Please check the box to agree to the Terms of Use.";
+      notices?.prepend(notice);
+      return;
+    }
+    try {
+      localStorage.setItem("vocula_terms_acceptance", JSON.stringify({
+        version: "2026-12-24",
+        acceptedAt: new Date().toISOString()
+      }));
+    } catch {
+      const notice = document.createElement("p");
+      notice.className = "notice error";
+      notice.textContent = "Your browser could not save the agreement. Please enable site storage to continue.";
+      notices?.prepend(notice);
+      return;
+    }
+    card.classList.add("is-hidden");
+    entry.classList.remove("is-hidden");
+    button.disabled = true;
+    document.dispatchEvent(new Event("vocula:consent-accepted"));
+  });
+})();
+</script>
 <footer class="site-footer"><span>vocula<span class="brand-mark">.</span></span><span>A social network built on direct connections.</span><a href="./terms.html">Terms of Use</a></footer>
 </body></html>
