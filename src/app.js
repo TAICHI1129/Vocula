@@ -43,27 +43,6 @@ function setupConsentPage() {
     return;
   }
   button.disabled = false;
-  const syncConsentButton = () => { button.setAttribute("aria-disabled", String(!checkbox.checked)); };
-  checkbox.addEventListener("input", syncConsentButton);
-  checkbox.addEventListener("change", syncConsentButton);
-  syncConsentButton();
-  button.addEventListener("click", async () => {
-    if (!checkbox.checked) {
-      showNotice("Please check the box to agree to the Terms of Use.", true);
-      return;
-    }
-    const record = { version: TERMS_VERSION, acceptedAt: new Date().toISOString() };
-    try {
-      localStorage.setItem(CONSENT_KEY, JSON.stringify(record));
-    } catch {
-      showNotice("Your browser could not save the agreement. Please enable site storage to continue.", true);
-      return;
-    }
-    card?.classList.add("is-hidden");
-    entry?.classList.remove("is-hidden");
-    button.disabled = true;
-    await startNetwork();
-  });
 }
 const $ = id => document.getElementById(id);
 
@@ -402,6 +381,10 @@ window.addEventListener("popstate", () => {
     return;
   }
   navigate(location.href, false);
+});
+
+document.addEventListener("vocula:consent-accepted", () => {
+  startNetwork().catch(error => showNotice(error.message || "Vocula could not start.", true));
 });
 
 network.addEventListener("notice", event => showNotice(event.detail.message, event.detail.error));
