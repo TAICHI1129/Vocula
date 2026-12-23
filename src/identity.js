@@ -10,8 +10,8 @@ export async function getOrCreateIdentity(){
  const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]),publicKey=await crypto.subtle.exportKey("jwk",pair.publicKey);
  const record={privateKey:pair.privateKey,publicKey,author:await fingerprint(publicKey),createdAt:Date.now()};await saveIdentityRecord(record);return record;
 }
-export async function signPost(identity,content){
- const post={id:crypto.randomUUID(),author:identity.author,publicKey:identity.publicKey,content:content.trim(),createdAt:Date.now()};
+export async function signPost(identity,content,displayName=""){
+ const post={id:crypto.randomUUID(),author:identity.author,displayName:String(displayName).slice(0,40),publicKey:identity.publicKey,content:content.trim(),createdAt:Date.now()};
  const signature=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},identity.privateKey,encoder.encode(canonicalPost(post)));
  return {...post,signature:toBase64(new Uint8Array(signature))};
 }
