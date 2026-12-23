@@ -35,14 +35,14 @@ export class VoculaPeer extends EventTarget {
     return { protocol: "vocula-webrtc-v1", type: "answer", from: this.nodeId, to: signal.from, description: this.connection.localDescription };
   }
   async acceptAnswer(signal) {
-    if (signal.protocol !== "vocula-webrtc-v1" || signal.type !== "answer") throw new Error("有効なVocula応答ではありません。");
+    if (signal.protocol !== "vocula-webrtc-v1" || signal.type !== "answer") throw new Error("This is not a valid Vocula response.");
     await this.connection.setRemoteDescription(signal.description);
     this.remoteNodeId = signal.from;
   }
   waitForIceGathering() {
     if (this.connection.iceGatheringState === "complete") return Promise.resolve();
     return new Promise((resolve, reject) => {
-      const timeout = setTimeout(() => { cleanup(); reject(new Error("ICE候補の収集がタイムアウトしました。")); }, 20000);
+      const timeout = setTimeout(() => { cleanup(); reject(new Error("Timed out while gathering connection candidates.")); }, 20000);
       const check = () => { if (this.connection.iceGatheringState === "complete") { cleanup(); resolve(); } };
       const cleanup = () => { clearTimeout(timeout); this.connection.removeEventListener("icegatheringstatechange", check); };
       this.connection.addEventListener("icegatheringstatechange", check);
@@ -50,7 +50,7 @@ export class VoculaPeer extends EventTarget {
     });
   }
   send(payload) {
-    if (!this.channel || this.channel.readyState !== "open") throw new Error("接続が確立していません。");
+    if (!this.channel || this.channel.readyState !== "open") throw new Error("The connection is not ready.");
     this.channel.send(JSON.stringify(payload));
   }
   close() { this.channel?.close(); this.connection.close(); }
