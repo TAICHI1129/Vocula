@@ -59,15 +59,25 @@
       notices?.prepend(notice);
       return;
     }
+    const acceptedAt = new Date().toISOString();
+    const record = JSON.stringify({ version: "2026-12-24", acceptedAt });
+    let saved = false;
     try {
-      localStorage.setItem("vocula_terms_acceptance", JSON.stringify({
-        version: "2026-12-24",
-        acceptedAt: new Date().toISOString()
-      }));
-    } catch {
+      localStorage.setItem("vocula_terms_acceptance", record);
+      saved = localStorage.getItem("vocula_terms_acceptance") === record;
+    } catch {}
+    try {
+      const path = new URL("./", location.href).pathname;
+      document.cookie = "vocula_terms_acceptance=2026-12-24; Path=" + path +
+        "; Max-Age=31536000; SameSite=Lax; Secure";
+      saved = saved || document.cookie.split(";").some(part =>
+        part.trim() === "vocula_terms_acceptance=2026-12-24"
+      );
+    } catch {}
+    if (!saved) {
       const notice = document.createElement("p");
       notice.className = "notice error";
-      notice.textContent = "Your browser could not save the agreement. Please enable site storage to continue.";
+      notice.textContent = "Your browser could not save the agreement. Please enable site storage and cookies to continue.";
       notices?.prepend(notice);
       return;
     }
