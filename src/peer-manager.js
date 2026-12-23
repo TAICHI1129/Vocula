@@ -43,7 +43,7 @@ export class PeerManager {
   }
 
   async acceptOffer(signal) {
-    if (this.has(signal.from)) throw new Error("このノードとは既に接続中です。");
+    if (this.has(signal.from)) throw new Error("You are already connected to this peer.");
     const peer = new VoculaPeer(this.nodeId);
     this.add(peer, signal.from);
     const answer = await peer.acceptOffer(signal);
