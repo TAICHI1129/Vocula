@@ -69,7 +69,7 @@ The account is created locally using ECDSA on the P-256 curve. The public JWK is
 
 A post contains:
 - `id`: unique post ID
-- `author`: public-key fingerprint
+- `author`: public-key fingerprint\n- `displayName`: optional, signed display name
 - `publicKey`: public JWK
 - `content`: plain-text post body
 - `createdAt`: Unix timestamp in milliseconds
@@ -77,7 +77,7 @@ A post contains:
 
 Incoming posts are verified by deriving the author fingerprint and checking the signature before storage. New valid posts are saved in IndexedDB and forwarded to directly connected peers. When a peer connects, the node also sends its 100 most recent saved posts as a catch-up batch. Duplicate post IDs are ignored, allowing posts to propagate through the connected graph without endless circulation. This bounded catch-up is not a complete replication guarantee.
 
-New accounts use an extractable ECDSA P-256 key pair so the user can explicitly export an encrypted backup. The key is stored in IndexedDB; the encrypted backup is downloaded as a separate file. Restored keys are imported as non-extractable. The account portability panel can export an encrypted JSON backup and restore it on another device. Backup encryption uses PBKDF2-HMAC-SHA-256 (310,000 iterations) and AES-256-GCM; the password is never transmitted or stored by the application. Keep both the backup file and password safe.
+New accounts use an extractable ECDSA P-256 key pair so the user can explicitly export an encrypted backup. The key is stored in IndexedDB; the encrypted backup is downloaded as a separate file. Restored keys are imported as non-extractable. The account portability panel can export an encrypted JSON backup and restore it on another device. Backup encryption uses PBKDF2-HMAC-SHA-256 (310,000 iterations) and AES-256-GCM; the password is never transmitted or stored by the application. The encrypted backup includes the account display name. Keep both the backup file and password safe.
 
 **Compatibility note:** identities created before encrypted backup support used non-extractable private keys. Browsers cannot export those keys, so those existing identities cannot be backed up by this version. New identities can be backed up. Restoring replaces the local account identity but preserves posts and peer records. The restored private key is imported as non-extractable. This is a basic portability mechanism, not a secure hardware-backed vault.
 
