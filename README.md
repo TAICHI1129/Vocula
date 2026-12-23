@@ -6,7 +6,7 @@ Vocula is an experimental peer-to-peer social network distributed as a static we
 
 ## For users
 
-Open the GitHub Pages site in a modern browser. The landing page (`index.html`) contains the introduction, display-name settings, and encrypted account backup/restore. Select **Open Vocula** to visit `posts.html`, where posts, peer connections, and messages are available. Your device creates a local network ID and a cryptographic account identity. Posts are stored in that browser.
+Open the GitHub Pages site in a modern browser. The landing page (`index.html`) contains the introduction, display-name settings, and encrypted account backup/restore. Use the page navigation to create posts (`posts.html`), read the local timeline (`tl.html`), or manage your account and peer connections (`settings.html`). Your device creates a local network ID and a cryptographic account identity. Posts are stored in that browser.
 
 To connect for the first time, exchange connection codes:
 1. One person creates a connection code and shares it.
@@ -26,7 +26,7 @@ For local testing, serve the repository root through a local HTTP server. Do not
 | Path | Responsibility |
 |---|---|
 | `index.html` | Landing page, profile settings, and account backup/restore |
-| `posts.html` | Posting, peer connections, messages, and feed interface |
+| `posts.html` | Post composition |\n| `tl.html` | Local timeline |\n| `settings.html` | Account, backup, peer connections, and messages |\n| `src/posts.js` | Local post creation |\n| `src/tl.js` | Timeline rendering and signature checks |
 | `src/home.js` | Landing-page account profile and backup controls |
 | `style.css` | Responsive presentation |
 | `nodes.json` | Optional static bootstrap peer-ID list |
@@ -45,7 +45,7 @@ For local testing, serve the repository root through a local HTTP server. Do not
 - Web Crypto: creates an ECDSA P-256 key pair, derives an account fingerprint, and signs/verifies posts.
 - ES modules: modules are loaded directly by the browser.
 
-## Network design
+## Page responsibilities\n\nThe landing page is an introduction and navigation hub. The post composer saves signed posts locally. The timeline reads locally stored posts. Account and peer management lives on the settings page. WebRTC connections exist only while the settings page remains open; navigating away closes that page context, so queued local posts are shared when peers reconnect.\n\n## Network design
 
 ### Peer connections
 
