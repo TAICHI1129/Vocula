@@ -41,14 +41,10 @@ function setupConsentPage() {
   if (checkbox && button) button.disabled = false;
 }
 
-async function activateHomePage() {
+function activateHomePage() {
   document.body.classList.add("is-accepted");
   $("consent-card")?.classList.add("is-hidden");
   $("app-entry")?.classList.remove("is-hidden");
-  await startNetwork();
-  await initializePostsPage();
-  initializeTimelinePage();
-  updateNetworkStatus();
 }
 const $ = id => document.getElementById(id);
 
