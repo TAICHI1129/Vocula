@@ -1,28 +1,34 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090e1b">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f7f4">
 <meta name="description" content="Vocula is a peer-to-peer social network built around direct connection, portable identity, and shared expression.">
-<title>Vocula — Your voice, connected.</title><link rel="stylesheet" href="./style.css"><script type="module" src="./src/app.js"></script>
+<title>Vocula — Your voice, connected.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./style.css">
+<script type="module" src="./src/app.js"></script>
 </head>
 <body class="home-page">
-<header class="site-header"><a class="brand" href="./">vocula<span class="brand-mark">.</span></a><span class="tagline">A network of independent voices</span><a class="header-terms" href="./terms.html">Terms of Use ↗</a></header>
+<header class="site-header"><a class="brand" href="./">vocula<span class="brand-mark">.</span></a><span class="tagline">A network of independent voices</span><a class="header-terms" href="./terms.html">Terms of Use <span aria-hidden="true">↗</span></a></header>
 <main class="home-main">
 <section class="hero"><div class="hero-copy"><p class="eyebrow"><span class="eyebrow-dot"></span> A PEER-TO-PEER SOCIAL NETWORK</p><h1>Social, without<br><span>the centre.</span></h1>
-<p class="hero-lead">Vocula is an experiment in a more direct kind of social network: one where people connect their devices, exchange ideas, and share their voices without relying on a central platform to hold the community together.</p><p class="hero-note">Independent connections. Shared conversations. A network shaped by its participants.</p></div>
+<p class="hero-lead">Vocula is a social network where people connect their devices, exchange ideas, and share their voices directly with one another, without relying on a central platform to hold the community together.</p><p class="hero-note">Independent connections. Shared conversations. A network shaped by its participants.</p></div>
 <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orbit-core"><span>v.</span></div><i class="node node-a"></i><i class="node node-b"></i><i class="node node-c"></i><i class="node node-d"></i><i class="node node-e"></i><span class="orbit-label label-a">PEER 01</span><span class="orbit-label label-b">PEER 02</span><span class="orbit-label label-c">PEER 03</span></div></section>
 <section class="manifesto-grid" aria-label="About Vocula">
-<article class="feature-card feature-wide"><span class="feature-index">01 / DISTRIBUTION</span><h2>A network, not a headquarters.</h2><p>Traditional social platforms place the infrastructure and distribution of conversation in the hands of a central service. Vocula explores another model. Participating devices communicate directly, and posts can travel from peer to peer across the connections people establish.</p></article>
+<article class="feature-card feature-wide"><span class="feature-index">01 / DISTRIBUTION</span><h2>A network, not a headquarters.</h2><p>Traditional social platforms place the infrastructure and distribution of conversation in the hands of a central service. Vocula takes a different approach. Participating devices communicate directly, and posts can travel from peer to peer across the connections people establish.</p></article>
 <article class="feature-card"><span class="feature-index">02 / IDENTITY</span><h2>Your identity stays with your device.</h2><p>Accounts are created locally and use cryptographic keys to sign posts. Your account is not a profile held in a central user database, and your display name can change without replacing your underlying cryptographic identity.</p></article>
 <article class="feature-card"><span class="feature-index">03 / OWNERSHIP</span><h2>Participation has responsibility.</h2><p>Peers may retain and retransmit posts they receive. There is no universal delete switch and no central operator able to control every copy. Sharing openly means considering what you publish and where it may travel.</p></article>
-<article class="feature-card feature-wide feature-accent"><span class="feature-index">04 / IN PROGRESS</span><h2>An experiment in progress.</h2><p>Vocula is early software. Connections depend on browser and network conditions, synchronization is best-effort, and posts are signed but not encrypted. It is not designed for confidential communication or critical data. Reliability, moderation, and security still require further work.</p></article>
 </section>
 <section class="principle-band"><p class="eyebrow">THE IDEA</p><p class="principle-quote">“A social network should be made of <span>people and connections</span>, not just accounts on a server.”</p><p class="principle-caption">Vocula · A peer-to-peer social network</p></section>
-<section class="consent-section" id="access"><div class="consent-copy"><p class="eyebrow">BEFORE YOU ENTER</p><h2>Read. Understand.<br>Then connect.</h2><p>Using Vocula means participating in a peer-to-peer network where other devices may receive and retain copies of your posts. The Terms of Use explain the rules, your responsibilities, and the current limits of the service.</p><a class="text-link" href="./terms.html">Read the full Terms of Use ↗</a></div>
+<section class="consent-section" id="access"><div class="consent-copy"><p class="eyebrow">BEFORE YOU ENTER</p><h2>Read. Understand.<br>Then connect.</h2><p>Using Vocula means participating in a peer-to-peer network where other devices may receive and retain copies of your posts. The Terms of Use explain the rules and your responsibilities.</p><a class="text-link" href="./terms.html">Read the full Terms of Use <span aria-hidden="true">↗</span></a></div>
 <div class="consent-card" id="consent-card"><div class="consent-card-top"><span class="consent-lock" aria-hidden="true">⌑</span><span class="consent-status">ACCESS REQUIRED</span></div><h3>Agreement to the Terms</h3><p class="consent-description">Please review the Terms of Use before accessing the application.</p>
 <label class="consent-check"><input type="checkbox" id="terms-checkbox"><span class="custom-check" aria-hidden="true"></span><span>I have read and agree to the <a href="./terms.html">Terms of Use</a>.</span></label>
 <button class="primary consent-button" id="accept-terms" type="button" disabled>Agree and continue <span aria-hidden="true">→</span></button><p class="consent-footnote">Your agreement is saved in this browser. It is not sent to a server.</p></div></section>
-<section class="app-entry is-hidden" id="app-entry" aria-live="polite"><div><p class="eyebrow">ACCESS GRANTED</p><h2>Welcome to Vocula.</h2><p>Your agreement has been saved on this device. You can now enter the application.</p></div><nav class="entry-actions" aria-label="Application pages"><a class="button-link primary" href="./posts.html">Create a post <span>→</span></a><a class="button-link secondary" href="./tl.html">View timeline <span>→</span></a><a class="button-link secondary" href="./settings.html">Account & settings <span>→</span></a></nav></section>
+<section class="app-entry is-hidden" id="app-entry" aria-live="polite"><div><p class="eyebrow">ACCESS GRANTED</p><h2>Welcome to Vocula.</h2><p>Your agreement has been saved on this device. You can now enter the application.</p></div><nav class="entry-actions" aria-label="Application pages"><a class="button-link primary" href="./posts.html">Create a post <span>→</span></a><a class="button-link secondary" href="./tl.html">View timeline <span>→</span></a><a class="button-link secondary" href="./settings.html">Account &amp; settings <span>→</span></a></nav></section>
 <div id="notices" class="notices" aria-live="polite"></div></main>
 <footer class="site-footer"><span>vocula<span class="brand-mark">.</span></span><span>Independent voices, direct connections.</span><a href="./terms.html">Terms of Use</a></footer>
 </body></html>
