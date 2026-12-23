@@ -54,9 +54,22 @@ async function renderPeers() {
   }
   for (const known of knownPeers) {
     const li = document.createElement("li");
+    const label = document.createElement("span");
     const state = manager?.has(known.id) && manager.get(known.id)?.channel?.readyState === "open"
       ? " · 接続済み" : "";
-    li.textContent = known.id + state;
+    label.textContent = known.id + state;
+    li.append(label);
+    if (known.id !== nodeId && !manager?.has(known.id)) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "secondary";
+      button.textContent = "紹介経由で接続";
+      button.addEventListener("click", () => {
+        $("target-node-id").value = known.id;
+        $("connect-introduced").click();
+      });
+      li.append(" ", button);
+    }
     peerListElement.append(li);
   }
 }
@@ -160,7 +173,9 @@ async function handleRelayedSignal(message, incomingPeerId) {
   if (message.kind === "offer") {
     if (seenOffers.has(message.requestId)) return;
     seenOffers.add(message.requestId);
+    if (seenOffers.size > 5000) seenOffers.delete(seenOffers.values().next().value);
     relayRoutes.set(message.requestId, incomingPeerId);
+    if (relayRoutes.size > 5000) relayRoutes.delete(relayRoutes.keys().next().value);
     const direct = manager.get(message.to);
     const forwarded = { ...message, hops: message.hops - 1 };
     if (direct?.channel?.readyState === "open") {
@@ -177,7 +192,7 @@ async function handleRelayedSignal(message, incomingPeerId) {
     if (route) {
       sendThrough(route, { ...message, hops: message.hops - 1 });
       relayRoutes.delete(message.requestId);
-    } else if (manager.has(message.to)) {
+    } else if (manager.get(message.to)?.channel?.readyState === "open") {
       sendThrough(message.to, { ...message, hops: message.hops - 1 });
     }
   }
