@@ -26,3 +26,9 @@ button.compact{padding:5px 9px;font-size:.76rem}
 
 .divider{height:1px;background:var(--border,#d8dee8);margin:1.25rem 0}input[type=file]{display:block;width:100%;margin:.4rem 0 1rem}
 \n.button-link{display:inline-block;text-decoration:none;border-radius:9px;padding:10px 16px;font-size:.9rem;font-weight:700;margin:8px 8px 8px 0}\n
+.page-nav{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 28px;padding:8px;background:#151f30;border:1px solid var(--line);border-radius:13px}
+.page-nav a,.button-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:9px;padding:10px 16px;font-size:.9rem;font-weight:700;transition:background .15s ease,border-color .15s ease}
+.page-nav a{color:var(--muted);background:transparent;border:1px solid transparent}
+.page-nav a:hover,.page-nav a[aria-current="page"]{color:var(--text);background:#29374d;border-color:#40516b}
+.button-link.primary{background:var(--accent);color:#101a2a}.button-link.secondary{background:#29374d;color:var(--text);border:1px solid #40516b}
+.button-link:hover{filter:brightness(1.12)}.page-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
