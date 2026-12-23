@@ -1,10 +1,10 @@
 import {getOrCreateNodeId,savePeer,listPeers,savePost,listPosts} from "./storage.js";
 import {PeerManager} from "./peer-manager.js";
 import {createPeerExchange,validatePeerExchange} from "./pex.js";
-import {getOrCreateIdentity,signPost,verifyPost,shortAuthor} from "./identity.js";
+import {verifyPost} from "./identity.js";
 
 const $=id=>document.getElementById(id);
-let nodeId,manager,identity,knownPeers=[];
+let nodeId,manager,knownPeers=[];
 const relayRoutes=new Map(),seenOffers=new Set();
 const nodeIdElement=$("node-id"),statusElement=$("connection-status");
 const localSignal=$("local-signal"),remoteSignal=$("remote-signal");
@@ -147,7 +147,7 @@ async function initialize(){
  if(!("RTCPeerConnection"in window)||!("indexedDB"in window)||!("crypto"in window)||!crypto.subtle){
   setStatus("Unsupported browser");showNotice("This browser does not support the features Vocula needs.","error");return;
  }
- nodeId=await getOrCreateNodeId();identity=await getOrCreateIdentity();
+ nodeId=await getOrCreateNodeId();
  nodeIdElement.textContent=nodeId;const account=$("account-id-network");if(account)account.textContent=shortAuthor(identity.author);
  manager=new PeerManager(nodeId,setupPeer);await renderPeers();
  try{
