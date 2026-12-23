@@ -73,9 +73,11 @@ A post contains:
 - `createdAt`: Unix timestamp in milliseconds
 - `signature`: Base64-encoded ECDSA signature over the canonical post fields
 
-Incoming posts are verified by deriving the author fingerprint and checking the signature before storage. New valid posts are saved in IndexedDB and forwarded to directly connected peers. Duplicate post IDs are ignored, allowing posts to propagate through the connected graph without endless circulation.
+Incoming posts are verified by deriving the author fingerprint and checking the signature before storage. New valid posts are saved in IndexedDB and forwarded to directly connected peers. When a peer connects, the node also sends its 100 most recent saved posts as a catch-up batch. Duplicate post IDs are ignored, allowing posts to propagate through the connected graph without endless circulation. This bounded catch-up is not a complete replication guarantee.
 
-The private CryptoKey is currently stored locally in IndexedDB. Encrypted key backup, account recovery, and device migration are not implemented yet. Browser storage is not a secure vault; this is not production-grade key management.
+New accounts use an ECDSA P-256 key pair. The private CryptoKey is stored in IndexedDB. The account portability panel can export an encrypted JSON backup and restore it on another device. Backup encryption uses PBKDF2-HMAC-SHA-256 (310,000 iterations) and AES-256-GCM; the password is never transmitted or stored by the application. Keep both the backup file and password safe.
+
+**Compatibility note:** identities created before encrypted backup support used non-extractable private keys. Browsers cannot export those keys, so those existing identities cannot be backed up by this version. New identities can be backed up. Restoring replaces the local account identity but preserves posts and peer records. The restored private key is imported as non-extractable. This is a basic portability mechanism, not a secure hardware-backed vault.
 
 ## Post message format
 
@@ -127,7 +129,7 @@ GitHub Pages distributes static files. It does not execute backend code and is n
 
 ## Known limitations and next steps
 
-- Add encrypted identity backup and safe device migration.
+- Improve encrypted identity backup and safe device migration.
 - Improve peer routing and connection recovery.
 - Test WebRTC across browsers, mobile devices, NATs, and firewalls.
 - Add stronger validation, rate limits, and abuse controls.
