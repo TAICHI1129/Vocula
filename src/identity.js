@@ -2,7 +2,7 @@ import { getIdentityRecord, saveIdentityRecord } from "./storage.js";
 const encoder=new TextEncoder(),decoder=new TextDecoder(),BACKUP_ITERATIONS=310000;
 function toBase64(bytes){let binary="";for(const byte of bytes)binary+=String.fromCharCode(byte);return btoa(binary);}
 function fromBase64(value){const binary=atob(value);return Uint8Array.from(binary,c=>c.charCodeAt(0));}
-function canonicalPost(post){return JSON.stringify([post.id,post.author,post.publicKey,post.content,post.createdAt]);}
+function canonicalPost(post){const fields=[post.id,post.author,post.publicKey,post.content,post.createdAt];if(Object.prototype.hasOwnProperty.call(post,"displayName"))fields.splice(2,0,post.displayName);return JSON.stringify(fields);}
 function canonicalPublicKey(jwk){return JSON.stringify({crv:jwk.crv,ext:jwk.ext,key_ops:jwk.key_ops,kty:jwk.kty,x:jwk.x,y:jwk.y});}
 async function fingerprint(jwk){const hash=await crypto.subtle.digest("SHA-256",encoder.encode(canonicalPublicKey(jwk)));return [...new Uint8Array(hash)].map(b=>b.toString(16).padStart(2,"0")).join("");}
 export async function getOrCreateIdentity(){
@@ -17,7 +17,7 @@ export async function signPost(identity,content){
 }
 export async function verifyPost(post){
  try{
-  if(!post||typeof post.id!=="string"||typeof post.author!=="string"||typeof post.content!=="string"||!post.content.trim()||post.content.length>5000||!Number.isFinite(post.createdAt)||typeof post.signature!=="string"||!post.publicKey||post.publicKey.kty!=="EC"||post.publicKey.crv!=="P-256")return false;
+  if(!post||typeof post.id!=="string"||typeof post.author!=="string"||(post.displayName!==undefined&&(typeof post.displayName!=="string"||post.displayName.length>40))||typeof post.content!=="string"||!post.content.trim()||post.content.length>5000||!Number.isFinite(post.createdAt)||typeof post.signature!=="string"||!post.publicKey||post.publicKey.kty!=="EC"||post.publicKey.crv!=="P-256")return false;
   if(await fingerprint(post.publicKey)!==post.author)return false;
   const key=await crypto.subtle.importKey("jwk",post.publicKey,{name:"ECDSA",namedCurve:"P-256"},true,["verify"]),{signature,...unsigned}=post;
   return await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,fromBase64(signature),encoder.encode(canonicalPost(unsigned)));
