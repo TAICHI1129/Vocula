@@ -8,7 +8,7 @@ Vocula is an experimental peer-to-peer social network distributed as a static we
 
 Open the GitHub Pages site in a modern browser. The landing page introduces the project. Use the page navigation to create posts (posts.html), read the timeline (tl.html), manage your account and peer connections (settings.html), or read the Terms of Use (terms.html).
 
-All pages load the shared application controller. Internal navigation between Vocula pages is handled without a full document reload, allowing active WebRTC connections to remain alive while moving between pages in the same tab.
+The landing page and Terms of Use are accessible before agreement. The application pages are locked until the user checks the agreement box and accepts the current Terms of Use. Acceptance is stored locally in the browser using localStorage and is versioned; clearing browser site data removes the saved agreement. Direct access to protected page URLs is also blocked until acceptance. The shared application controller preserves WebRTC connections during internal navigation.
 
 To connect for the first time, exchange connection codes:
 1. One person creates a connection code and shares it.
@@ -54,6 +54,10 @@ For local testing, serve the repository root through a local HTTP server. Do not
 - Web Crypto: creates an ECDSA P-256 key pair, derives an account fingerprint, and signs and verifies posts.
 - ES modules: modules are loaded directly by the browser.
 - History API and Fetch: internal page navigation replaces the main page content without unloading the application document.
+
+## Terms acceptance
+
+The current terms version is recorded in `src/app.js` as `2026-12-24`. The acceptance record is stored in localStorage under `vocula_terms_acceptance`, including the accepted version and timestamp. When the terms are materially revised, update `TERMS_VERSION` so users must review and accept the new version. No acceptance data is sent to a server.
 
 ## Page and connection lifecycle
 
