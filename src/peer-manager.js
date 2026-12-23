@@ -47,6 +47,7 @@ export class PeerManager {
     const peer = new VoculaPeer(this.nodeId);
     this.add(peer, signal.from);
     const answer = await peer.acceptOffer(signal);
+    this.pending.delete(peer);
     return { peer, signal: answer };
   }
 
