@@ -1,7 +1,7 @@
 import {getOrCreateNodeId,savePeer,listPeers,savePost,listPosts,saveIdentityRecord} from "./storage.js";
 import {PeerManager} from "./peer-manager.js";
 import {createPeerExchange,validatePeerExchange} from "./pex.js";
-import {getOrCreateIdentity,signPost,verifyPost,shortAuthor,createEncryptedBackup,restoreEncryptedBackup} from "./identity.js";
+import {getOrCreateIdentity,signPost,verifyPost,shortAuthor} from "./identity.js";
 
 const $=id=>document.getElementById(id);
 let nodeId,manager,identity,knownPeers=[];
