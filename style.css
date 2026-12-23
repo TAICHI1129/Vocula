@@ -58,10 +58,8 @@ h3{font-size:1.25rem;letter-spacing:-.04em;margin-bottom:8px}
 .principle-quote{max-width:900px;font-size:clamp(1.9rem,4.2vw,3.6rem);line-height:1.17;letter-spacing:-.065em;font-weight:500;margin:22px 0}
 .principle-quote span{color:var(--accent)}
 .principle-caption{color:var(--subtle);font-size:.8rem;margin:0}
-.consent-section{display:grid;grid-template-columns:1fr .85fr;gap:58px;align-items:center;padding:22px 0 12px}
-.consent-copy p:not(.eyebrow){max-width:530px;color:var(--muted)}
-.text-link{display:inline-flex;gap:10px;margin-top:12px;text-decoration:none;font-weight:700}
-.consent-card{border:1px solid var(--line);border-radius:20px;padding:29px;background:var(--surface);box-shadow:0 22px 65px rgba(25,28,39,.09)}
+.consent-section{display:flex;justify-content:center;padding:22px 0 12px}
+.consent-card{width:min(100%,560px);border:1px solid var(--line);border-radius:20px;padding:29px;background:var(--surface);box-shadow:0 22px 65px rgba(25,28,39,.09)}
 .consent-card-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
 .consent-lock{display:grid;place-items:center;width:39px;height:39px;border:1px solid var(--line);border-radius:12px;color:var(--accent);font-size:1.3rem;background:var(--surface-soft)}
 .consent-status{color:var(--accent);font-size:.62rem;font-weight:700;letter-spacing:.15em}
@@ -127,7 +125,6 @@ footer{text-align:center;padding:0 16px 28px;font-size:.8rem}
 @media(max-width:760px){
  .hero{grid-template-columns:1fr;padding-top:45px;gap:0}
  .hero-art{height:260px;margin-top:-12px}
- .consent-section{grid-template-columns:1fr;gap:26px}
  .app-entry{align-items:flex-start;flex-direction:column}
 }
 @media(max-width:560px){
