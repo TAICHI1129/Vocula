@@ -49,7 +49,7 @@ function renderPost(post,prepend=true){
  const article=document.createElement("article"),meta=document.createElement("div");
  article.className="post";article.dataset.postId=post.id;meta.className="post-meta";
  const author=document.createElement("span"),date=document.createElement("time"),content=document.createElement("p");
- author.textContent=`By ${shortAuthor(post.author)}`;date.dateTime=new Date(post.createdAt).toISOString();
+ author.textContent=`By ${post.displayName||shortAuthor(post.author)}`;date.dateTime=new Date(post.createdAt).toISOString();
  date.textContent=new Date(post.createdAt).toLocaleString();meta.append(author,date);
  content.className="post-content";content.textContent=post.content;article.append(meta,content);
  if(prepend)postsElement.prepend(article);else postsElement.append(article);
@@ -162,7 +162,7 @@ $("post-form").addEventListener("submit",async event=>{
  event.preventDefault();const input=$("post-content"),content=input.value.trim();if(!content)return;
  const button=$("publish-post");button.disabled=true;
  try{
-  const post=await signPost(identity,content);await savePost(post);renderPost(post);
+  const post=await signPost(identity,content,identity.displayName||"");await savePost(post);renderPost(post);
   const sent=manager.broadcast({type:"post",post});
   showNotice(sent?`Your signed post was shared with ${sent} connected peer(s).`:"Your post was saved on this device. It will be shared when peers connect.");
   input.value="";
@@ -170,23 +170,6 @@ $("post-form").addEventListener("submit",async event=>{
  finally{button.disabled=false;}
 });
 $("refresh-peers").addEventListener("click",renderPeers);
-$("export-backup").addEventListener("click",async()=>{
- const password=$("backup-password").value,confirmation=$("backup-confirm").value;
- if(password.length<12){showNotice("Use a backup password with at least 12 characters.","error");return;}
- if(password!==confirmation){showNotice("The passwords do not match.","error");return;}
- try{const backup=await createEncryptedBackup(identity,password),blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");
- link.href=url;link.download="vocula-account-backup.json";link.click();URL.revokeObjectURL(url);showNotice("Encrypted account backup downloaded. Keep the file and password safe.");
- }catch(error){showNotice(error.message||"Could not create the backup.","error");}
-});
-$("restore-backup").addEventListener("click",async()=>{
- const file=$("restore-file").files[0],password=$("restore-password").value;
- if(!file||!password){showNotice("Choose a backup file and enter its password.","error");return;}
- try{const restored=await restoreEncryptedBackup(JSON.parse(await file.text()));
- if(!confirm("Restore this account and replace the identity currently stored in this browser?"))return;
- await saveIdentityRecord(restored);identity=restored;$("account-id").textContent=shortAuthor(identity.author);
- showNotice("Account identity restored. Your posts and peer list were kept.");
- }catch(error){showNotice(error.message||"Could not restore this backup.","error");}
-});
 async function initialize(){
  if(!("RTCPeerConnection"in window)||!("indexedDB"in window)||!("crypto"in window)||!crypto.subtle){
   setStatus("Unsupported browser");showNotice("This browser does not support the features Vocula needs.","error");return;
