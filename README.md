@@ -6,7 +6,7 @@ Vocula is an experimental peer-to-peer social network distributed as a static we
 
 ## For users
 
-Open the GitHub Pages site in a modern browser. The landing page (`index.html`) introduces the project. Use the page navigation to create posts (`posts.html`), read the local timeline (`tl.html`), manage your account and peer connections (`settings.html`), or read the Terms of Use (`terms.html`). Your device creates a local network ID and a cryptographic account identity. Posts are stored in that browser.
+Open the GitHub Pages site in a modern browser. The landing page (`index.html`) introduces the project. Use the page navigation to create posts (`posts.html`), read the local timeline (`tl.html`), manage your account and peer connections (`settings.html`), or read the Terms of Use (`terms.html`). All application pages load the shared client controller. Internal navigation is handled without unloading the document, so the active WebRTC connections remain alive while moving between Vocula pages.
 
 To connect for the first time, exchange connection codes:
 1. One person creates a connection code and shares it.
@@ -25,12 +25,12 @@ For local testing, serve the repository root through a local HTTP server. Do not
 
 | Path | Responsibility |
 |---|---|
-| `index.html` | Landing page and navigation |
+| `index.html` | Landing page and shared application entry point |
 | `posts.html` | Post composition |\n| `tl.html` | Local timeline |\n| `settings.html` | Account, backup, peer connections, and messages |\n| `terms.html` | Terms of Use |\n| `src/posts.js` | Local post creation |\n| `src/tl.js` | Timeline rendering and signature checks |
 | `src/home.js` | Landing-page account profile and backup controls |
 | `style.css` | Responsive presentation |
 | `nodes.json` | Optional static bootstrap peer-ID list |
-| `src/main.js` | Startup, UI events, message routing, and rendering |
+| `src/main.js` | Legacy settings-page network controller; no longer loaded by the application |
 | `src/peer.js` | One WebRTC connection and its RTCDataChannel |
 | `src/peer-manager.js` | Multiple peer connections and broadcast |
 | `src/pex.js` | Peer Exchange message creation and validation |
@@ -45,7 +45,7 @@ For local testing, serve the repository root through a local HTTP server. Do not
 - Web Crypto: creates an ECDSA P-256 key pair, derives an account fingerprint, and signs/verifies posts.
 - ES modules: modules are loaded directly by the browser.
 
-## Page responsibilities\n\nThe landing page is an introduction and navigation hub. The post composer saves signed posts locally. The timeline reads locally stored posts. Account and peer management lives on the settings page. The Terms of Use are published in `terms.html`. WebRTC connections exist only while the settings page remains open; navigating away closes that page context, so queued local posts are shared when peers reconnect.\n\n## Network design
+## Page responsibilities\n\nThe landing page is an introduction and navigation hub. The post composer saves signed posts locally and broadcasts them to connected peers. The timeline reads locally stored posts and refreshes when new posts arrive. Account and peer management lives on the settings page. The Terms of Use are published in `terms.html`. The shared `src/app.js` controller intercepts internal Vocula page navigation and swaps page content without unloading the document. The `VoculaNetwork` instance in `src/network.js` therefore remains alive while users move between the landing page, post composer, timeline, settings, and terms pages. Leaving the site, refreshing, closing the tab, or navigating to an external page still ends the in-page connections; browsers may also suspend background tabs.\n\n## Network design
 
 ### Peer connections
 
