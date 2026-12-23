@@ -34,18 +34,21 @@ async function startNetwork() {
 function setupConsentPage() {
   const checkbox = $("terms-checkbox");
   const button = $("accept-terms");
-  const card = $("consent-card");
-  const entry = $("app-entry");
-  if (!checkbox || !button) return;
   if (hasTermsConsent()) {
-    card?.classList.add("is-hidden");
-    entry?.classList.remove("is-hidden");
-    const status = document.querySelector(".consent-status");
-    if (status) status.textContent = "AGREEMENT SAVED";
-    startNetwork().catch(error => showNotice(error.message || "Vocula could not start.", true));
+    activateHomePage().catch(error => showNotice(error.message || "Vocula could not start.", true));
     return;
   }
-  button.disabled = false;
+  if (checkbox && button) button.disabled = false;
+}
+
+async function activateHomePage() {
+  document.body.classList.add("is-accepted");
+  $("consent-card")?.classList.add("is-hidden");
+  $("app-entry")?.classList.remove("is-hidden");
+  await startNetwork();
+  await initializePostsPage();
+  initializeTimelinePage();
+  updateNetworkStatus();
 }
 const $ = id => document.getElementById(id);
 
@@ -314,7 +317,10 @@ async function initializePage() {
   if (path.endsWith("/settings.html")) await initializeSettingsPage();
   else if (path.endsWith("/posts.html")) await initializePostsPage();
   else if (path.endsWith("/tl.html")) initializeTimelinePage();
-  else if (path.endsWith("/index.html") || path === new URL("./", location.href).pathname) setupConsentPage();
+  else if (path.endsWith("/index.html") || path === new URL("./", location.href).pathname) {
+    if (hasTermsConsent()) await activateHomePage();
+    else setupConsentPage();
+  }
   updateNetworkStatus();
 }
 
@@ -387,7 +393,7 @@ window.addEventListener("popstate", () => {
 });
 
 document.addEventListener("vocula:consent-accepted", () => {
-  startNetwork().catch(error => showNotice(error.message || "Vocula could not start.", true));
+  activateHomePage().catch(error => showNotice(error.message || "Vocula could not start.", true));
 });
 
 network.addEventListener("notice", event => showNotice(event.detail.message, event.detail.error));
@@ -406,7 +412,8 @@ async function boot() {
   }
   if (path.endsWith("/terms.html")) return;
   if (path.endsWith("/index.html") || path === new URL("./", location.href).pathname) {
-    setupConsentPage();
+    if (hasTermsConsent()) await activateHomePage();
+    else setupConsentPage();
     return;
   }
   if (hasTermsConsent()) {
