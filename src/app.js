@@ -6,6 +6,58 @@ const network = new VoculaNetwork();
 let identity = null;
 let pageReady = false;
 let navigationBusy = false;
+let networkBooted = false;
+const CONSENT_KEY = "vocula_terms_acceptance";
+const TERMS_VERSION = "2026-12-24";
+const protectedPaths = ["/posts.html", "/tl.html", "/settings.html"];
+
+function hasTermsConsent() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CONSENT_KEY) || "null");
+    return saved?.version === TERMS_VERSION && typeof saved.acceptedAt === "string";
+  } catch { return false; }
+}
+
+function isProtectedPath(pathname = location.pathname) {
+  return protectedPaths.some(path => pathname.toLowerCase().endsWith(path));
+}
+
+async function startNetwork() {
+  if (networkBooted) return;
+  await network.start();
+  networkBooted = true;
+}
+
+function setupConsentPage() {
+  const checkbox = $("terms-checkbox");
+  const button = $("accept-terms");
+  const card = $("consent-card");
+  const entry = $("app-entry");
+  if (!checkbox || !button) return;
+  if (hasTermsConsent()) {
+    card?.classList.add("is-hidden");
+    entry?.classList.remove("is-hidden");
+    const status = document.querySelector(".consent-status");
+    if (status) status.textContent = "AGREEMENT SAVED";
+    startNetwork().catch(error => showNotice(error.message || "Vocula could not start.", true));
+    return;
+  }
+  checkbox.addEventListener("change", () => { button.disabled = !checkbox.checked; });
+  button.addEventListener("click", async () => {
+    if (!checkbox.checked) return;
+    const record = { version: TERMS_VERSION, acceptedAt: new Date().toISOString() };
+    try {
+      localStorage.setItem(CONSENT_KEY, JSON.stringify(record));
+    } catch {
+      showNotice("Your browser could not save the agreement. Please enable site storage to continue.", true);
+      return;
+    }
+    card?.classList.add("is-hidden");
+    entry?.classList.remove("is-hidden");
+    button.disabled = true;
+    await startNetwork();
+  });
+}
 const $ = id => document.getElementById(id);
 
 function showNotice(message, error = false) {
@@ -273,10 +325,16 @@ async function initializePage() {
   if (path.endsWith("/settings.html")) await initializeSettingsPage();
   else if (path.endsWith("/posts.html")) await initializePostsPage();
   else if (path.endsWith("/tl.html")) initializeTimelinePage();
+  else if (path.endsWith("/index.html") || path === new URL("./", location.href).pathname) setupConsentPage();
   updateNetworkStatus();
 }
 
 async function navigate(url, addHistory = true) {
+  const targetUrl = new URL(url, location.href);
+  if (isProtectedPath(targetUrl.pathname) && !hasTermsConsent()) {
+    location.href = new URL("./", location.href).href;
+    return;
+  }
   if (navigationBusy) return;
   navigationBusy = true;
   try {
@@ -321,12 +379,23 @@ document.addEventListener("click", event => {
     url.pathname.endsWith("/index.html") ||
     ["/posts.html", "/tl.html", "/settings.html", "/terms.html"].some(suffix => url.pathname.endsWith(suffix));
   if (!isAppPage) return;
+  if (isProtectedPath(url.pathname) && !hasTermsConsent()) {
+    event.preventDefault();
+    location.href = new URL("./", location.href).href;
+    return;
+  }
   event.preventDefault();
   if (url.pathname === location.pathname && url.search === location.search) return;
   navigate(url.href);
 });
 
-window.addEventListener("popstate", () => navigate(location.href, false));
+window.addEventListener("popstate", () => {
+  if (isProtectedPath(location.pathname) && !hasTermsConsent()) {
+    location.replace(new URL("./", location.href).href);
+    return;
+  }
+  navigate(location.href, false);
+});
 
 network.addEventListener("notice", event => showNotice(event.detail.message, event.detail.error));
 network.addEventListener("status", updateNetworkStatus);
@@ -337,8 +406,19 @@ network.addEventListener("post", () => {
 });
 
 async function boot() {
-  await network.start();
-  await initializePage();
-  pageReady = true;
+  const path = location.pathname.toLowerCase();
+  if (isProtectedPath(path) && !hasTermsConsent()) {
+    location.replace(new URL("./", location.href).href);
+    return;
+  }
+  if (path.endsWith("/terms.html")) return;
+  if (path.endsWith("/index.html") || path === new URL("./", location.href).pathname) {
+    setupConsentPage();
+    return;
+  }
+  if (hasTermsConsent()) {
+    await startNetwork();
+    await initializePage();
+  }
 }
 boot().catch(error => showNotice(error.message || "Vocula could not start.", true));
