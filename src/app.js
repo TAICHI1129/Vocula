@@ -42,9 +42,16 @@ function setupConsentPage() {
     startNetwork().catch(error => showNotice(error.message || "Vocula could not start.", true));
     return;
   }
-  checkbox.addEventListener("change", () => { button.disabled = !checkbox.checked; });
+  button.disabled = false;
+  const syncConsentButton = () => { button.setAttribute("aria-disabled", String(!checkbox.checked)); };
+  checkbox.addEventListener("input", syncConsentButton);
+  checkbox.addEventListener("change", syncConsentButton);
+  syncConsentButton();
   button.addEventListener("click", async () => {
-    if (!checkbox.checked) return;
+    if (!checkbox.checked) {
+      showNotice("Please check the box to agree to the Terms of Use.", true);
+      return;
+    }
     const record = { version: TERMS_VERSION, acceptedAt: new Date().toISOString() };
     try {
       localStorage.setItem(CONSENT_KEY, JSON.stringify(record));
